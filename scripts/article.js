@@ -1,5 +1,6 @@
-import { buildBlock, getMetadata } from './aem.js';
+import { buildBlock } from './aem.js';
 
+const PUBLISH_ORIGIN = 'https://publish-p144258-e1701952.adobeaemcloud.com';
 const NATIVE_ARTICLE = '.cmp-contentfragment[data-cmp-contentfragment-model="natixis-im/models/article"]';
 const ELEMENTS = [
   ['title', 'Title'],
@@ -35,9 +36,7 @@ export function resolveArticleFields(fields) {
   if (imagePath && !imageField.querySelector('img')) {
     let imageURL;
     if (imagePath.startsWith('/content/dam/natixis-im/images/')) {
-      const publish = getMetadata('aem-publish');
-      if (!publish) throw new Error('Public AEM Publish origin is required for Content Fragment images.');
-      imageURL = new URL(imagePath, publish);
+      imageURL = new URL(imagePath, PUBLISH_ORIGIN);
     } else {
       imageURL = new URL(imagePath, window.location);
     }
