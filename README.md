@@ -55,6 +55,8 @@ Remove the old `EDS demonstration` utility item from authored nav content; the h
 
 Articles use the installed AEM Core Content Fragment component, `core/wcm/components/contentfragment/v1/contentfragment`. Its sole editable page field is `fragmentPath`, referencing a localized Article CF (or the legacy English `/content/dam/natixis-im/articles/{slug}`). AEM renders the actual fragment server-side; no CF fields are copied into authored page text.
 
+Both `fragmentPath` and the Article list's `fragments` use the dedicated Universal Editor `aem-content-fragment` picker, rooted at `/content/dam/natixis-im` and restricted to `/conf/natixis-im/settings/dam/cfm/models/article`. The Article field selects one fragment; the list selects multiple. No variation picker is exposed; native Articles retain the `master` variation.
+
 The frontend decorates both the native Core component's description list in Author and its verified EDS-normalized list of label/value items. The five `elementNames` and their labels below are part of this rendering contract; keep them ordered and synchronized with the CF model. Article cards fetch the corresponding native Article page's `.plain.html`, not a separate CF endpoint. An Article page renders its own supplied content without fetching itself. Cross-origin article requests are rejected.
 
 The model contract is `/conf/natixis-im/settings/dam/cfm/models/article`:

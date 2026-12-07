@@ -25,12 +25,16 @@
       "id": "article",
       "fields": [
         {
-          "component": "reference",
+          "component": "aem-content-fragment",
           "name": "fragmentPath",
           "label": "Article Content Fragment",
           "description": "Select an Article fragment under /content/dam/natixis-im/{en,fr,it,es,de}/articles, or the legacy English articles folder. Edit content in the fragment.",
           "valueType": "string",
-          "multi": false
+          "multi": false,
+          "validation": {
+            "rootPath": "/content/dam/natixis-im",
+            "allowedModels": ["/conf/natixis-im/settings/dam/cfm/models/article"]
+          }
         }
       ]
     }
