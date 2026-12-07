@@ -112,6 +112,7 @@ h6 {
   line-height: 1.25;
   scroll-margin: 130px;
   letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
 }
 
 h1 { font-size: var(--heading-font-size-xxl); }
