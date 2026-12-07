@@ -4,13 +4,16 @@ function validPageURL(value) {
     throw new Error('Article references must use a same-site URL or a root-relative DAM path.');
   }
   url.pathname = url.pathname.replace(/^\/content\/dam\/natixis-im\/articles\//, '/insights/');
+  url.pathname = url.pathname.replace(/^\/article-content\//, '/insights/');
   if (!url.pathname.startsWith('/insights/')) {
     throw new Error('Article references must point to an Article fragment or a published /insights/ page.');
   }
   url.pathname = url.pathname.replace(/(\.plain)?\.html$/, '');
   url.search = '';
   url.hash = '';
-  return url;
+  const content = new URL(url);
+  content.pathname = url.pathname.replace(/^\/insights\//, '/article-content/');
+  return { url, content };
 }
 
 export function readArticle(block) {
@@ -26,24 +29,24 @@ export function readArticle(block) {
 }
 
 export async function fetchArticle(reference) {
-  const url = validPageURL(reference);
-  const response = await fetch(`${url.pathname}.plain.html`);
-  if (!response.ok) throw new Error(`Article request failed (${response.status}): ${url.pathname}`);
+  const { url, content } = validPageURL(reference);
+  const response = await fetch(`${content.pathname}.plain.html`);
+  if (!response.ok) throw new Error(`Article request failed (${response.status}): ${content.pathname}`);
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
   const block = doc.querySelector('.article');
-  if (!block) throw new Error(`No Article content found: ${url.pathname}`);
+  if (!block) throw new Error(`No Article content found: ${content.pathname}`);
   block.querySelectorAll('img[src], source[srcset], a[href]').forEach((element) => {
     ['src', 'href'].forEach((attribute) => {
       const value = element.getAttribute(attribute);
       if (value?.startsWith('./')) {
-        element.setAttribute(attribute, new URL(value, url).href);
+        element.setAttribute(attribute, new URL(value, content).href);
       }
     });
     const srcset = element.getAttribute('srcset');
     if (srcset) {
       element.setAttribute('srcset', srcset.split(',').map((candidate) => {
         const [source, ...descriptor] = candidate.trim().split(/\s+/);
-        return [new URL(source, url).href, ...descriptor].join(' ');
+        return [new URL(source, content).href, ...descriptor].join(' ');
       }).join(', '));
     }
   });

@@ -21,7 +21,7 @@
           "component": "reference",
           "name": "fragment",
           "label": "Article Content Fragment",
-          "description": "Select a fragment under /content/dam/natixis-im/articles. The corresponding /insights/ page must be previewed using the CF overlay. Edit content in the fragment.",
+          "description": "Select a fragment under /content/dam/natixis-im/articles. Preview its content at /article-content/ using the CF overlay; the public Article page uses /insights/. Edit content in the fragment.",
           "valueType": "string",
           "multi": false
         }
