@@ -11,7 +11,9 @@ import {
   loadCSS,
 } from './aem.js';
 import { buildArticleBlocks } from './article.js';
-import { getLocale, localizeLinks, t } from './locales.js';
+import {
+  getLocale, localizeLinks, pagePath, t,
+} from './locales.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -116,6 +118,12 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  if (main.isConnected && pagePath() === '/' && !main.querySelector('#latest-insights')) {
+    const list = main.querySelector('.article-list');
+    const target = list?.closest('.section')?.querySelector(':scope > .default-content-wrapper')
+      || list?.parentElement;
+    if (target && !target.id) target.id = 'latest-insights';
+  }
   decorateBlocks(main);
   decorateButtons(main);
 }
