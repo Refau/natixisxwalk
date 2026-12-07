@@ -12,7 +12,6 @@ import {
 import {
   loadSections,
 } from '../../scripts/aem.js';
-import { isAuthoring } from '../../scripts/locales.js';
 
 /**
  * Loads a fragment.
@@ -23,22 +22,10 @@ export async function loadFragment(path) {
   if (path && path.startsWith('/') && !path.startsWith('//')) {
     // eslint-disable-next-line no-param-reassign
     path = path.replace(/(\.plain)?\.html/, '');
-    const authorFragment = isAuthoring() && path.startsWith('/content/natixis-im/');
-    const resp = await fetch(authorFragment ? `${path}.html?wcmmode=disabled` : `${path}.plain.html`);
+    const resp = await fetch(`${path}.plain.html`);
     if (resp.ok) {
       const main = document.createElement('main');
-      const html = await resp.text();
-      if (authorFragment) {
-        const content = new DOMParser().parseFromString(html, 'text/html').querySelector('main');
-        if (!content) {
-          // eslint-disable-next-line no-console
-          console.error(`Author fragment contains no main element: ${path}`);
-          return null;
-        }
-        main.append(...content.childNodes);
-      } else {
-        main.innerHTML = html;
-      }
+      main.innerHTML = await resp.text();
 
       // reset base path for media to fragment base
       const resetAttributeBase = (tag, attr) => {

@@ -13,7 +13,7 @@
               "modelFields": ["fragmentPath@reference"],
               "variationName": "master",
               "displayMode": "multi",
-              "elementNames": ["title", "author", "summary", "main", "mainImage"]
+              "elementNames": ["title", "author", "main", "mainImage", "pageLink"]
             }
           }
         }
@@ -28,7 +28,7 @@
           "component": "reference",
           "name": "fragmentPath",
           "label": "Article Content Fragment",
-          "description": "Select an Article fragment under /content/dam/natixis-im/{en,fr,it,es,de}/articles, or the legacy English articles folder. Edit content in the fragment.",
+          "description": "Select a fragment under /content/dam/natixis-im/articles. The native AEM Content Fragment component renders its fields on this Article page. Edit content in the fragment.",
           "valueType": "string",
           "multi": false
         }

@@ -11,7 +11,6 @@ import {
   loadCSS,
 } from './aem.js';
 import { buildArticleBlocks } from './article.js';
-import { getLocale, localizeLinks, t } from './locales.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -112,7 +111,6 @@ export function decorateButtons(main) {
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
-  localizeLinks(main);
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
@@ -125,7 +123,7 @@ export function decorateMain(main) {
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
-  document.documentElement.lang = getLocale();
+  document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
   const main = doc.querySelector('main');
   if (main) {
@@ -133,7 +131,7 @@ async function loadEager(doc) {
     const skip = document.createElement('a');
     skip.href = `#${main.id}`;
     skip.className = 'skip-link';
-    skip.textContent = t('skip');
+    skip.textContent = 'Skip to content';
     doc.body.prepend(skip);
     decorateMain(main);
     document.body.classList.add('appear');

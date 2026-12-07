@@ -1,6 +1,5 @@
 import { fetchArticle, showArticleError } from '../../scripts/article.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import { t } from '../../scripts/locales.js';
 
 export default async function decorate(block) {
   const references = [...block.querySelectorAll('a[href]')];
@@ -30,12 +29,11 @@ export default async function decorate(block) {
       const heading = document.createElement('h3');
       heading.textContent = fields.title.textContent.trim();
       const summary = document.createElement('p');
-      const text = fields.summary?.textContent.trim();
-      if (!text) throw new Error('Article cards require an authored Content Fragment summary.');
+      const text = (fields.main.querySelector('p') || fields.main).textContent.trim();
       summary.textContent = text.length > 180 ? `${text.slice(0, 177).replace(/\s+\S*$/, '')}...` : text;
       const action = document.createElement('span');
       action.className = 'article-list-action';
-      action.textContent = t('readInsight');
+      action.textContent = 'Read insight';
       body.append(heading, summary, action);
       link.append(body);
       item.append(link);

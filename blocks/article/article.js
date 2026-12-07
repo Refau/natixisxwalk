@@ -2,23 +2,8 @@ import {
   fetchArticle, readArticle, resolveArticleFields, showArticleError,
 } from '../../scripts/article.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import { t } from '../../scripts/locales.js';
 
 export default async function decorate(block) {
-  if (block.dataset.articleTemplate === 'empty') {
-    const prompt = document.createElement('p');
-    prompt.className = 'article-template-prompt';
-    prompt.setAttribute('role', 'status');
-    prompt.textContent = t('selectFragment');
-    if (!block.closest('main')?.querySelector('h1')) {
-      const heading = document.createElement('h1');
-      heading.textContent = t('articleTemplate');
-      block.replaceChildren(heading, prompt);
-    } else {
-      block.replaceChildren(prompt);
-    }
-    return;
-  }
   try {
     const reference = block.children.length === 1 ? block.querySelector('a') : null;
     const fields = reference ? (await fetchArticle(reference.href)).fields : readArticle(block);
@@ -51,6 +36,15 @@ export default async function decorate(block) {
     const { main } = fields;
     main.classList.add('article-body');
     article.append(main);
+    const source = fields.pagelink?.querySelector('a');
+    if (source && ['https:', 'http:'].includes(new URL(source.href).protocol)) {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'article-source';
+      moveInstrumentation(fields.pagelink, paragraph);
+      source.textContent = 'Read the original insight on Natixis IM';
+      paragraph.append(source);
+      article.append(paragraph);
+    }
     block.replaceChildren(article);
   } catch (error) {
     showArticleError(block, error);

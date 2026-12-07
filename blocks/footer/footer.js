@@ -1,6 +1,5 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
-import { sharedFragmentPath, t } from '../../scripts/locales.js';
 
 /**
  * loads and decorates the footer
@@ -9,10 +8,10 @@ import { sharedFragmentPath, t } from '../../scripts/locales.js';
 export default async function decorate(block) {
   // load footer as fragment
   const footerMeta = getMetadata('footer');
-  const footerPath = sharedFragmentPath('footer', footerMeta);
+  const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
   const fragment = await loadFragment(footerPath);
   if (!fragment) {
-    block.textContent = t('footerUnavailable');
+    block.textContent = 'Footer is temporarily unavailable.';
     // eslint-disable-next-line no-console
     console.error(`Unable to load footer: ${footerPath}`);
     return;

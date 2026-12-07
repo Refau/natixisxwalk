@@ -1,16 +1,13 @@
 import { buildBlock } from './aem.js';
-import {
-  getLocale, isAuthoring, pagePath, pageURL, publicPath, t,
-} from './locales.js';
 
 const PUBLISH_ORIGIN = 'https://publish-p144258-e1701952.adobeaemcloud.com';
 const NATIVE_ARTICLE = '.cmp-contentfragment[data-cmp-contentfragment-model="natixis-im/models/article"]';
 const ELEMENTS = [
   ['title', 'Title'],
   ['author', 'Author'],
-  ['summary', 'Summary'],
   ['main', 'Main'],
   ['mainImage', 'Main image'],
+  ['pageLink', 'Public page URL or path'],
 ];
 
 function validPageURL(value) {
@@ -18,23 +15,19 @@ function validPageURL(value) {
   if (url.origin !== window.location.origin) {
     throw new Error('Article references must use a same-site URL or a root-relative DAM path.');
   }
-  const fragment = url.pathname.match(/^\/content\/dam\/natixis-im\/(?:(en|fr|it|es|de)\/)?articles\/([^/]+)$/);
-  if (fragment) {
-    url.pathname = `${fragment[1] ? `/${fragment[1]}` : ''}/insights/${fragment[2]}`;
-  } else {
-    url.pathname = publicPath(url.pathname);
-  }
-  url.pathname = url.pathname.replace(/(\.plain)?\.html$/, '');
-  if (!/^\/(?:(?:en|fr|it|es|de)\/)?insights\/[^/]+$/.test(url.pathname)) {
+  url.pathname = url.pathname.replace(/^\/content\/dam\/natixis-im\/articles\//, '/insights/');
+  if (!url.pathname.startsWith('/insights/')) {
     throw new Error('Article references must point to an Article fragment or a published /insights/ page.');
   }
+  url.pathname = url.pathname.replace(/(\.plain)?\.html$/, '');
   url.search = '';
   url.hash = '';
-  const target = pageURL(url.href);
-  const content = new URL(target);
-  if (isAuthoring()) content.searchParams.set('wcmmode', 'disabled');
+  const authoring = window.location.pathname.startsWith('/content/natixis-im/');
+  if (authoring) url.pathname = `/content/natixis-im${url.pathname}.html`;
+  const content = new URL(url);
+  if (authoring) content.searchParams.set('wcmmode', 'disabled');
   else content.pathname = `${url.pathname}.plain.html`;
-  return { url: target, content };
+  return { url, content };
 }
 
 export function resolveArticleFields(fields) {
@@ -55,6 +48,18 @@ export function resolveArticleFields(fields) {
     image.alt = '';
     imageField.replaceChildren(image);
   }
+  const sourceField = fields.pagelink;
+  const sourcePath = sourceField?.textContent.trim();
+  if (sourcePath && !sourceField.querySelector('a')) {
+    const sourceURL = new URL(sourcePath, window.location);
+    if (!['https:', 'http:'].includes(sourceURL.protocol)) {
+      throw new Error('Content Fragment source links must use an HTTP URL.');
+    }
+    const source = document.createElement('a');
+    source.href = sourceURL.href;
+    source.textContent = sourcePath;
+    sourceField.replaceChildren(source);
+  }
   return fields;
 }
 
@@ -67,7 +72,7 @@ function nativeFields(element) {
       if (!value) return;
       const field = document.createElement('div');
       [...value.childNodes].forEach((node) => field.append(node.cloneNode(true)));
-      if (/^\/content\/dam\/natixis-im\/(?:(?:en|fr|it|es|de)\/)?articles\/[^/]+$/.test(fragmentPath || '')) {
+      if (fragmentPath?.startsWith('/content/dam/natixis-im/articles/')) {
         field.dataset.aueResource = `urn:aemconnection:${fragmentPath}/jcr:content/data/master`;
         field.dataset.aueProp = name;
         field.dataset.aueType = name === 'main' ? 'richtext' : 'text';
@@ -77,18 +82,15 @@ function nativeFields(element) {
     });
   } else {
     const rows = [...element.children];
-    const hasSummary = rows[2]?.firstElementChild?.textContent.trim() === 'Summary';
-    const elements = hasSummary ? ELEMENTS : ELEMENTS.filter(([name]) => name !== 'summary');
-    if (rows.length < elements.length || rows.length > ELEMENTS.length
-      || !rows.slice(0, elements.length).every((row, index) => (
-        row.matches('li') && row.firstElementChild?.matches('p')
-      && row.firstElementChild.textContent.trim() === elements[index][1]
-      ))) return null;
-    rows.slice(0, elements.length).forEach((row, index) => {
+    if (rows.length !== ELEMENTS.length || !rows.every((row, index) => (
+      row.matches('li') && row.firstElementChild?.matches('p')
+      && row.firstElementChild.textContent.trim() === ELEMENTS[index][1]
+    ))) return null;
+    rows.forEach((row, index) => {
       const field = document.createElement('div');
       [...row.childNodes].filter((node) => node !== row.firstElementChild)
         .forEach((node) => field.append(node.cloneNode(true)));
-      fields[elements[index][0].toLowerCase()] = field;
+      fields[ELEMENTS[index][0].toLowerCase()] = field;
     });
   }
   return fields;
@@ -108,7 +110,7 @@ function articleBlock(fields) {
 
 async function bindNativeComponent(element, block) {
   const section = element.closest('[data-aue-type="container"][data-aue-resource]');
-  if (!section || !isAuthoring()) return;
+  if (!section || !window.location.pathname.startsWith('/content/natixis-im/')) return;
   const sectionPath = section.dataset.aueResource.replace(/^urn:aemconnection:/, '');
   if (!sectionPath.startsWith('/content/natixis-im/')) {
     throw new Error('Article component must belong to the Natixis AEM site.');
@@ -120,16 +122,13 @@ async function bindNativeComponent(element, block) {
   const children = Object.entries(await response.json()).filter(([, value]) => (
     value && typeof value === 'object'
     && value['sling:resourceType'] === 'core/wcm/components/contentfragment/v1/contentfragment'
-    && (fragmentPath ? value.fragmentPath === fragmentPath : !value.fragmentPath && value.model === 'article')
+    && value.fragmentPath === fragmentPath
   ));
   const matches = await Promise.all(children.map(async ([name]) => {
     const path = `${sectionPath}/${encodeURIComponent(name)}`;
     const model = await fetch(`${path}.model.json`);
     if (!model.ok) throw new Error(`Article component model lookup failed (${model.status}).`);
-    const exported = await model.json();
-    const emptyMatch = children.length === 1
-      && exported[':type'] === 'core/wcm/components/contentfragment/v1/contentfragment';
-    return (id ? exported.id === id : emptyMatch) ? path : null;
+    return (await model.json()).id === id ? path : null;
   }));
   const paths = matches.filter(Boolean);
   if (paths.length !== 1) throw new Error('Unable to identify the native Article component uniquely.');
@@ -137,7 +136,7 @@ async function bindNativeComponent(element, block) {
   block.dataset.aueType = 'component';
   block.dataset.aueBehavior = 'component';
   block.dataset.aueModel = 'article';
-  block.dataset.aueLabel = t('articleComponent');
+  block.dataset.aueLabel = 'Article (Content Fragment)';
 }
 
 export function buildArticleBlocks(main, moveInstrumentation) {
@@ -161,27 +160,6 @@ export function buildArticleBlocks(main, moveInstrumentation) {
       element.previousElementSibling.remove();
     }
     element.replaceWith(block);
-  });
-  const markers = isAuthoring()
-    ? [...main.querySelectorAll('div[hidden][data-cmp-contentfragment-vcf-templates-api]')] : [];
-  if (!markers.length && main.isConnected
-    && pagePath() === '/template/article' && !main.querySelector('.article')) {
-    markers.push(null);
-  }
-  markers.forEach((marker) => {
-    const section = marker?.closest('[data-aue-type="container"]') || main.firstElementChild;
-    if (!section) return;
-    const block = buildBlock('article', '');
-    block.dataset.articleTemplate = 'empty';
-    if (marker) {
-      bindNativeComponent(marker, block).catch((error) => {
-        // eslint-disable-next-line no-console
-        console.error('Unable to connect empty Article template authoring controls.', error);
-      });
-      marker.replaceWith(block);
-    } else {
-      section.append(block);
-    }
   });
 }
 
@@ -227,7 +205,7 @@ export function showArticleError(block, error) {
   const message = document.createElement('p');
   message.className = 'article-error';
   message.setAttribute('role', 'status');
-  message.textContent = t('articleUnavailable', getLocale());
+  message.textContent = 'This insight is temporarily unavailable. Please try again later.';
   block.replaceChildren(message);
   // eslint-disable-next-line no-console
   console.error(error);
