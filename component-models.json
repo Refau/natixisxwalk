@@ -160,7 +160,7 @@
         "component": "reference",
         "name": "fragments",
         "label": "Article Content Fragments",
-        "description": "Select fragments under /content/dam/natixis-im/articles, in display order. Cards and articles share the same published fragment content.",
+        "description": "Select localized Article fragments under /content/dam/natixis-im/{en,fr,it,es,de}/articles, in display order. Cards and articles share native Article page content.",
         "valueType": "string",
         "multi": true
       }
@@ -173,7 +173,7 @@
         "component": "reference",
         "name": "fragmentPath",
         "label": "Article Content Fragment",
-        "description": "Select a fragment under /content/dam/natixis-im/articles. The native AEM Content Fragment component renders its fields on this Article page. Edit content in the fragment.",
+        "description": "Select an Article fragment under /content/dam/natixis-im/{en,fr,it,es,de}/articles, or the legacy English articles folder. Edit content in the fragment.",
         "valueType": "string",
         "multi": false
       }

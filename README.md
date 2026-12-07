@@ -41,11 +41,19 @@ aem up --port 3007 --stop-other=false --no-open --html-folder drafts \
 
 Open `http://localhost:3007/`. The `drafts/` folder contains the home, shared navigation/footer and only the three articles linked under Latest insights. These are **local authoring fixtures**, not published CMS content. Source-site image URLs are temporary preview references; use the corresponding imported DAM assets when authoring in AEM. Source provenance is retained in the fixtures and their article source links. Article bodies are original short summaries, not full reproductions.
 
-The homepage uses Hero (campaign and editorial variants), Columns, default content, section styles and Article list. Keep a single H1 in each page. The shared navigation expects three sections: linked brand image, navigation list (nested lists become accessible dropdowns), and utility links. The footer uses a three-column Columns block plus a disclosure section. Navigation and footer are loaded from `/nav` and `/footer`, or page metadata overrides.
+The homepage uses Hero (campaign and editorial variants), Columns, default content, section styles and Article list. Keep a single H1 in each page. The shared navigation expects three sections: linked brand image, navigation list (nested lists become accessible dropdowns), and utility links. The footer uses a three-column Columns block plus a disclosure section.
+
+## Languages and routes
+
+The five locales are `en`, `fr`, `it`, `es` and `de`. Native pages are under `/content/natixis-im/{locale}/`, published as `/{locale}/` and `/{locale}/insights/{slug}`. Keep the same article slugs across languages. Localized CFs live under `/content/dam/natixis-im/{locale}/articles/`. Original `/`, `/insights/{slug}`, `/nav` and `/footer` remain English aliases; there is no automatic redirect.
+
+Header/footer default to the current locale's `nav`/`footer`. Standard shared-fragment metadata is localized too; custom fragment paths remain supported. Internal homepage/Insights links, document language, accessibility controls, errors and card actions follow the current locale. Authored translations come from AEM, never a JS copy of article content. The language switch preserves the equivalent route and fragment identifier. It checks availability before navigating; an unavailable translation leaves the reader on the current page with an explicit localized message.
+
+Remove the old `EDS demonstration` utility item from authored nav content; the header also removes that exact legacy banner item. Retain appropriate source attribution and investment-risk disclosures in the authored content.
 
 ## Native Article Content Fragment component
 
-Articles use the installed AEM Core Content Fragment component, `core/wcm/components/contentfragment/v1/contentfragment`. Its sole editable page field is `fragmentPath`, referencing `/content/dam/natixis-im/articles/{slug}`. AEM renders the actual fragment server-side; no CF fields are copied into authored page text. Native Sites Article pages remain at `/insights/{slug}`.
+Articles use the installed AEM Core Content Fragment component, `core/wcm/components/contentfragment/v1/contentfragment`. Its sole editable page field is `fragmentPath`, referencing a localized Article CF (or the legacy English `/content/dam/natixis-im/articles/{slug}`). AEM renders the actual fragment server-side; no CF fields are copied into authored page text.
 
 The frontend decorates both the native Core component's description list in Author and its verified EDS-normalized list of label/value items. The five `elementNames` and their labels below are part of this rendering contract; keep them ordered and synchronized with the CF model. Article cards fetch the corresponding native Article page's `.plain.html`, not a separate CF endpoint. An Article page renders its own supplied content without fetching itself. Cross-origin article requests are rejected.
 
@@ -55,9 +63,11 @@ The model contract is `/conf/natixis-im/settings/dam/cfm/models/article`:
 | --- | --- | --- | --- |
 | `title` | Title | Text | Article H1 and card heading |
 | `author` | Author | Text | Optional verified source attribution |
-| `main` | Main | Rich text | Article body; first paragraph supplies card summary |
+| `summary` | Summary | Plain text | One paragraph highlighting a real point of the article; supplies card text |
+| `main` | Main | Rich text | Article body, including preserved translated source/disclosure links |
 | `mainImage` | Main image | DAM image reference | Article and card image |
-| `pageLink` | Public page URL or path | Public URL | Original source link, not the internal EDS article route |
+
+Keep technical labels/order identical across languages; translate values. The obsolete `pageLink` field is not consumed or rendered. Its removal does not remove anchors in `main`. Cards require an explicit nonempty `summary`; they do not derive it from `main`.
 
 ### AEM component properties
 
@@ -69,10 +79,10 @@ Use these properties on each native Article component, including the Article pag
   "name": "Article",
   "model": "article",
   "modelFields": ["fragmentPath@reference"],
-  "fragmentPath": "/content/dam/natixis-im/articles/{slug}",
+  "fragmentPath": "/content/dam/natixis-im/{locale}/articles/{slug}",
   "variationName": "master",
   "displayMode": "multi",
-  "elementNames": ["title", "author", "main", "mainImage", "pageLink"]
+  "elementNames": ["title", "author", "summary", "main", "mainImage"]
 }
 ```
 
@@ -80,7 +90,13 @@ Use these properties on each native Article component, including the Article pag
 
 In Author only, the adapter resolves the real component node using its section children and the Core component model's exact exported ID, then adds Universal Editor component instrumentation. It does not infer a node name from a hash. CF-field instrumentation points to the fragment's master data. These same-origin Author reads are for authoring metadata only; public readers receive server-rendered CF content through EDS.
 
-Core Content Fragment renders image references as text. `PUBLISH_ORIGIN` in `scripts/article.js` is the site's verified public AEM Publish origin, used by both Author and EDS rendering. Native Author pages do not include repository-defined custom head metadata, so image rendering must not depend on it. No reader requests authenticated Author DAM. Publish the referenced DAM assets and verify anonymous image delivery before using them here. Image and source links are restricted to HTTP(S), and CMS rich text is already rendered by the native Core component. Optional author/image/source fields may be empty; title and main are required.
+Core Content Fragment renders image references as text. `PUBLISH_ORIGIN` in `scripts/article.js` is the site's verified public AEM Publish origin, used by both Author and EDS rendering. Native Author pages do not include repository-defined custom head metadata, so image rendering must not depend on it. No reader requests authenticated Author DAM. Publish the referenced DAM assets and verify anonymous image delivery before using them here. Image URLs are restricted to HTTP(S), and CMS rich text is already rendered by the native Core component. Optional author/image fields may be empty; title and main are required for an article, and summary is required for cards.
+
+## Visible Article starter page
+
+`/content/natixis-im/template/article` is the visible reusable starter in the Sites tree, separate from the technical template under `/conf`. Keep it out of public navigation, lists and publication by default. It contains instructions and one empty native Core CF component in its own authoring section, with the same model/elementNames as above but **no `fragmentPath`** and no sample content.
+
+The frontend displays an explicit authoring prompt instead of an unavailable-article error. For an empty component, its unique actual node in the section and exported resource type establish UE selection; no path is guessed from a hash or hardcoded child name. Keep one empty CF component per section. A temporary H1 is shown only while no CF is selected, so the chosen fragment supplies the real article H1. Do not persist a scaffold H1 that would duplicate it when the starter is copied.
 
 Preview the native Article pages after CF updates, then refresh homepage/listing preview. Verify actual EDS `.plain.html` contains the five label/value items. This integration needs no json2html, external worker, custom `/apps` component or Java deployment. The installed Core component and its HTML contract were verified in this environment; the [standard Franklin modeling guidance](https://www.aem.live/developer/component-model-definitions) does not generally guarantee arbitrary Core component markup, so preserve the focused rendering checks when upgrading AEM. The generated definitions have a documented ESLint exception for `xwalk/no-custom-resource-types`, whose fixed prefix allowlist excludes the installed Core CF component; other modeling checks remain enabled.
 
