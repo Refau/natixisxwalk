@@ -47,7 +47,7 @@ export default async function decorate(block) {
   nav.querySelectorAll('.nav-sections .default-content-wrapper > ul > li').forEach((item, index) => {
     const submenu = item.querySelector(':scope > ul');
     if (!submenu) return;
-    const label = item.querySelector(':scope > a');
+    const label = item.querySelector(':scope > a, :scope > p > a');
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'nav-drop-toggle';
