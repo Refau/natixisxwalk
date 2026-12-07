@@ -45,7 +45,7 @@ The homepage uses Hero (campaign and editorial variants), Columns, default conte
 
 ## Languages and routes
 
-The five locales are `en`, `fr`, `it`, `es` and `de`. Native pages are under `/content/natixis-im/{locale}/`, published as `/{locale}/` and `/{locale}/insights/{slug}`. Keep the same article slugs across languages. Localized CFs live under `/content/dam/natixis-im/{locale}/articles/`. Original `/`, `/insights/{slug}`, `/nav` and `/footer` remain English aliases; there is no automatic redirect.
+The five locales are `en`, `fr`, `it`, `es` and `de`. Native pages are under `/content/natixis-im/{locale}/`, published as `/{locale}/` and `/{locale}/insights/{slug}`. Keep the same article slugs across languages. Localized CFs live under `/content/dam/natixis-im/{locale}/articles/`. Surviving unprefixed English article routes keep their URLs and CF bindings without an automatic redirect. Their shared chrome and localized internal links, including those on the unprefixed Article starter, use `/en/`; root `index`, `nav` and `footer` pages are not required.
 
 Header/footer default to the current locale's `nav`/`footer`. Standard shared-fragment metadata is localized too; custom fragment paths remain supported. Internal homepage/Insights links, document language, accessibility controls, errors and card actions follow the current locale. The shared `#latest-insights` homepage anchor remains available without replacing translated heading IDs. Authored translations come from AEM, never a JS copy of article content. The language switch preserves the equivalent route and fragment identifier. It checks availability before navigating; an unavailable translation leaves the reader on the current page with an explicit localized message.
 

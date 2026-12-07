@@ -111,9 +111,7 @@ export function pagePath(pathname = window.location.pathname) {
 }
 
 export function localePath(pathname, locale = getLocale()) {
-  const legacyEnglish = locale === 'en'
-    && !LOCALES.includes(publicPath().split('/')[1]);
-  return `${legacyEnglish ? '' : `/${locale}`}${pagePath(pathname)}`;
+  return `/${locale}${pagePath(pathname)}`;
 }
 
 export function pageURL(pathname) {
