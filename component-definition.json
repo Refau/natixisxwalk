@@ -106,12 +106,21 @@
           "plugins": {
             "xwalk": {
               "page": {
-                "resourceType": "core/franklin/components/block/v1/block",
+                "resourceType": "core/wcm/components/contentfragment/v1/contentfragment",
                 "template": {
                   "name": "Article",
                   "model": "article",
                   "modelFields": [
-                    "fragment@reference"
+                    "fragmentPath@reference"
+                  ],
+                  "variationName": "master",
+                  "displayMode": "multi",
+                  "elementNames": [
+                    "title",
+                    "author",
+                    "main",
+                    "mainImage",
+                    "pageLink"
                   ]
                 }
               }

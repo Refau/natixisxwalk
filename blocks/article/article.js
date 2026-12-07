@@ -1,10 +1,17 @@
-import { fetchArticle, readArticle, showArticleError } from '../../scripts/article.js';
+import {
+  fetchArticle, readArticle, resolveArticleFields, showArticleError,
+} from '../../scripts/article.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 export default async function decorate(block) {
   try {
     const reference = block.children.length === 1 ? block.querySelector('a') : null;
     const fields = reference ? (await fetchArticle(reference.href)).fields : readArticle(block);
+    Object.values(fields).forEach((field) => {
+      const wrapper = field.querySelector(':scope > [data-aue-prop]');
+      if (wrapper) moveInstrumentation(wrapper, field);
+    });
+    resolveArticleFields(fields);
     const article = document.createElement('article');
     const heading = document.createElement('h1');
     heading.textContent = fields.title.textContent.trim();
@@ -19,6 +26,7 @@ export default async function decorate(block) {
     }
     const image = fields.mainimage?.querySelector('picture, img');
     if (image) {
+      (image.querySelector('img') || image).loading = 'eager';
       const media = document.createElement('div');
       media.className = 'article-media';
       moveInstrumentation(fields.mainimage, media);
@@ -32,6 +40,7 @@ export default async function decorate(block) {
     if (source && ['https:', 'http:'].includes(new URL(source.href).protocol)) {
       const paragraph = document.createElement('p');
       paragraph.className = 'article-source';
+      moveInstrumentation(fields.pagelink, paragraph);
       source.textContent = 'Read the original insight on Natixis IM';
       paragraph.append(source);
       article.append(paragraph);

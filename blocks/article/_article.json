@@ -6,11 +6,14 @@
       "plugins": {
         "xwalk": {
           "page": {
-            "resourceType": "core/franklin/components/block/v1/block",
+            "resourceType": "core/wcm/components/contentfragment/v1/contentfragment",
             "template": {
               "name": "Article",
               "model": "article",
-              "modelFields": ["fragment@reference"]
+              "modelFields": ["fragmentPath@reference"],
+              "variationName": "master",
+              "displayMode": "multi",
+              "elementNames": ["title", "author", "main", "mainImage", "pageLink"]
             }
           }
         }
@@ -23,9 +26,9 @@
       "fields": [
         {
           "component": "reference",
-          "name": "fragment",
+          "name": "fragmentPath",
           "label": "Article Content Fragment",
-          "description": "Select a fragment under /content/dam/natixis-im/articles. Preview its content at /article-content/ using the CF overlay; the public Article page uses /insights/. Edit content in the fragment.",
+          "description": "Select a fragment under /content/dam/natixis-im/articles. The native AEM Content Fragment component renders its fields on this Article page. Edit content in the fragment.",
           "valueType": "string",
           "multi": false
         }

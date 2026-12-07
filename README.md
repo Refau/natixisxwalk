@@ -43,31 +43,47 @@ Open `http://localhost:3007/`. The `drafts/` folder contains the home, shared na
 
 The homepage uses Hero (campaign and editorial variants), Columns, default content, section styles and Article list. Keep a single H1 in each page. The shared navigation expects three sections: linked brand image, navigation list (nested lists become accessible dropdowns), and utility links. The footer uses a three-column Columns block plus a disclosure section. Navigation and footer are loaded from `/nav` and `/footer`, or page metadata overrides.
 
-## Article Content Fragment delivery
+## Native Article Content Fragment component
 
-Articles are not duplicated into independently authored page fields. The Article and Article list models contain only single/multiple fragment references. Select fragments under `/content/dam/natixis-im/articles/`; these link to native Sites pages at `/insights/{slug}` and fetch their CF content from the separate overlay `/article-content/{slug}.plain.html`. This separation prevents an Article page from fetching its own reference-only markup. Same-origin `/insights/` or `/article-content/` links are also accepted. Cross-origin fragment requests are rejected; the browser never calls authenticated Author APIs.
+Articles use the installed AEM Core Content Fragment component, `core/wcm/components/contentfragment/v1/contentfragment`. Its sole editable page field is `fragmentPath`, referencing `/content/dam/natixis-im/articles/{slug}`. AEM renders the actual fragment server-side; no CF fields are copied into authored page text. Native Sites Article pages remain at `/insights/{slug}`.
+
+The frontend decorates both the native Core component's description list in Author and its verified EDS-normalized list of label/value items. The five `elementNames` and their labels below are part of this rendering contract; keep them ordered and synchronized with the CF model. Article cards fetch the corresponding native Article page's `.plain.html`, not a separate CF endpoint. An Article page renders its own supplied content without fetching itself. Cross-origin article requests are rejected.
 
 The model contract is `/conf/natixis-im/settings/dam/cfm/models/article`:
 
-| CF field | Type | Use |
-| --- | --- | --- |
-| `title` | Text | Article H1 and card heading |
-| `author` | Text | Optional verified source attribution |
-| `main` | Rich text | Article body; first paragraph supplies card summary |
-| `mainImage` | DAM image reference | Article and card image |
-| `pageLink` | Public URL | Original source link, not the internal EDS article route |
+| CF field | CF model label | Type | Use |
+| --- | --- | --- | --- |
+| `title` | Title | Text | Article H1 and card heading |
+| `author` | Author | Text | Optional verified source attribution |
+| `main` | Main | Rich text | Article body; first paragraph supplies card summary |
+| `mainImage` | Main image | DAM image reference | Article and card image |
+| `pageLink` | Public page URL or path | Public URL | Original source link, not the internal EDS article route |
 
-`cf-templates/article.html` is a Mustache template for Adobe's documented [Content Fragment overlay](https://www.aem.live/developer/content-fragment-overlay) / [json2html service](https://www.aem.live/developer/json2html). It expects the Assets API envelope `properties.elements.{field}.value` and emits an Article block with named rows. Only trusted CMS rich text (`main`) uses unescaped Mustache. Optional author/image/source fields may be empty; title and main are required. No custom Franklin CF expansion is assumed.
+### AEM component properties
 
-The integration requires authenticated administrator configuration **outside this repository**:
+Use these properties on each native Article component, including the Article page template:
 
-1. Assign `/conf/natixis-im` and the EDS configuration to the CF asset folder. Enable the Article CF model.
-2. Preserve existing site mappings and add `/content/dam/natixis-im/articles/:/article-content/`. Include the DAM subtree and allowlist the Article model in `xwalk.content-fragment-overlay`. Native Sites pages under `/content/natixis-im/insights/` remain mapped to `/insights/`.
-3. Configure the content-source overlay as `https://json2html.adobeaem.workers.dev/refau/natixisxwalk/{code-branch}`.
-4. Configure json2html for `/article-content/`, with endpoint `https://author-p144258-e1701952.adobeaemcloud.com/api/assets/natixis-im/articles/{{id}}.json`, regex `/[^/]+$/`, template `/cf-templates/article.html`, `Accept: application/json`, and forwarded `Authorization`. The Assets HTTP API used by this documented recipe is deprecated; verify its availability and payload in this environment before activation.
-5. Set `relativeURLPrefix` to the verified AEM Publish origin (documented environment: `https://publish-p144258-e1701952.adobeaemcloud.com`) so DAM references become ingestible absolute URLs. Publish the referenced DAM images and verify anonymous image delivery.
-6. Make the template/code available on the intended branch, then preview each CF and verify `/article-content/{slug}.plain.html` contains the five named rows. Create each native Article page with one Article block (`name=Article`, `model=article`, `fragment=/content/dam/natixis-im/articles/{slug}`, `modelFields=["fragment@reference"]`), no duplicated CF fields. Article list blocks need `modelFields=["fragments@reference"]` alongside their `fragments` reference array. These native field annotations are persisted by AEM; omitting `modelFields` can produce an empty block even when the reference properties exist. Preview `/insights/{slug}` and the homepage with its three fragment references.
+```json
+{
+  "sling:resourceType": "core/wcm/components/contentfragment/v1/contentfragment",
+  "name": "Article",
+  "model": "article",
+  "modelFields": ["fragmentPath@reference"],
+  "fragmentPath": "/content/dam/natixis-im/articles/{slug}",
+  "variationName": "master",
+  "displayMode": "multi",
+  "elementNames": ["title", "author", "main", "mainImage", "pageLink"]
+}
+```
 
-No overlay settings, Author content, DAM uploads, preview publication or live deployment are performed by the local fixture server. The templates and picker configuration still need authenticated AEM/Universal Editor end-to-end verification. The local article fixtures exercise the expected rendered HTML contract, not the actual Author API response.
+`elementNames` and `modelFields` are multi-valued JCR String properties. Article list blocks retain the generic Franklin block resource type and `fragments` reference array with `modelFields=["fragments@reference"]`; this metadata is required to serialize their links. When migrating the earlier generic Article block, replace `fragment` with `fragmentPath` and change its resource type. Preserve unrelated page properties.
+
+In Author only, the adapter resolves the real component node using its section children and the Core component model's exact exported ID, then adds Universal Editor component instrumentation. It does not infer a node name from a hash. CF-field instrumentation points to the fragment's master data. These same-origin Author reads are for authoring metadata only; public readers receive server-rendered CF content through EDS.
+
+Core Content Fragment renders image references as text. `head.html` supplies the verified public AEM Publish origin through `aem-publish`; images use that origin, not authenticated Author DAM. Publish the three referenced DAM assets and verify anonymous image delivery. Image and source links are restricted to HTTP(S), and CMS rich text is already rendered by the native Core component. Optional author/image/source fields may be empty; title and main are required.
+
+Preview the native Article pages after CF updates, then refresh homepage/listing preview. Verify actual EDS `.plain.html` contains the five label/value items. This integration needs no json2html, external worker, custom `/apps` component or Java deployment. The installed Core component and its HTML contract were verified in this environment; the [standard Franklin modeling guidance](https://www.aem.live/developer/component-model-definitions) does not generally guarantee arbitrary Core component markup, so preserve the focused rendering checks when upgrading AEM. The generated definitions have a documented ESLint exception for `xwalk/no-custom-resource-types`, whose fixed prefix allowlist excludes the installed Core CF component; other modeling checks remain enabled.
+
+The `drafts/insights/` files are local test fixtures for the observed normalized markup, not deployed article snapshots. They are excluded from EDS delivery by `.hlxignore`. The local fixture server performs no Author writes, DAM uploads or publication.
 
 After changing any block/model partial, run `npm run build:json` and `npm run lint`. Keep generated component definitions, models and filters in sync.

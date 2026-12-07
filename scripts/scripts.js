@@ -10,6 +10,7 @@ import {
   loadSections,
   loadCSS,
 } from './aem.js';
+import { buildArticleBlocks } from './article.js';
 
 /**
  * Moves all the attributes from a given elmenet to another given element.
@@ -61,13 +62,8 @@ async function loadFonts() {
  * Builds all synthetic blocks in a container element.
  * @param {Element} main The container element
  */
-function buildAutoBlocks() {
-  try {
-    // TODO: add auto block, if needed
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Auto Blocking failed', error);
-  }
+function buildAutoBlocks(main) {
+  buildArticleBlocks(main, moveInstrumentation);
 }
 
 /**
