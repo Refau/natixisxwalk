@@ -25,3 +25,51 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+
+.cards.logos > ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 40px;
+  border: 1px solid #e6e1e9;
+  background: #e6e1e9;
+}
+
+.cards.logos > ul > li {
+  position: relative;
+  display: grid;
+  align-content: center;
+  border: 0;
+  min-width: 0;
+  padding: 20px 12px;
+}
+
+.cards.logos .cards-card-image img {
+  height: 65px;
+  max-width: 180px;
+  margin: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cards.logos .cards-card-body {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cards.logos .cards-card-body p {
+  margin: 0;
+}
+
+.cards.logos a::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+}
+
+@media (width >= 900px) {
+  .cards.logos > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

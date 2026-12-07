@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>{{properties.elements.title.value}} | Natixis IM demo</title>
+    <meta name="template" content="article">
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <div>
+        <p><a href="/">Home</a> / Insights</p>
+        <div class="article">
+          <div><div>title</div><div><h1>{{properties.elements.title.value}}</h1></div></div>
+          <div><div>author</div><div>{{properties.elements.author.value}}</div></div>
+          <div><div>main</div><div>{{{properties.elements.main.value}}}</div></div>
+          <div>
+            <div>mainImage</div>
+            <div>
+              {{#properties.elements.mainImage.value}}
+              <picture><img src="{{properties.elements.mainImage.value}}" alt="" loading="eager" width="1200" height="675"></picture>
+              {{/properties.elements.mainImage.value}}
+            </div>
+          </div>
+          <div>
+            <div>pageLink</div>
+            <div>
+              {{#properties.elements.pageLink.value}}
+              <p><a href="{{properties.elements.pageLink.value}}">Original source</a></p>
+              {{/properties.elements.pageLink.value}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div><p>Demonstration website. Not an official investment service. All investing involves risk. Read the original source for complete information and disclosures.</p></div>
+    </main>
+    <footer></footer>
+  </body>
+</html>

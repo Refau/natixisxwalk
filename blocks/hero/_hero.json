@@ -21,6 +21,16 @@
       "id": "hero",
       "fields": [
         {
+          "component": "select",
+          "name": "classes",
+          "label": "Presentation",
+          "valueType": "string",
+          "options": [
+            { "name": "Lead campaign", "value": "" },
+            { "name": "Editorial feature", "value": "feature" }
+          ]
+        },
+        {
           "component": "reference",
           "valueType": "string",
           "name": "image",

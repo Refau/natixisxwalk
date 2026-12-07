@@ -10,6 +10,12 @@ export default async function decorate(block) {
   const footerMeta = getMetadata('footer');
   const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
   const fragment = await loadFragment(footerPath);
+  if (!fragment) {
+    block.textContent = 'Footer is temporarily unavailable.';
+    // eslint-disable-next-line no-console
+    console.error(`Unable to load footer: ${footerPath}`);
+    return;
+  }
 
   // decorate footer DOM
   block.textContent = '';

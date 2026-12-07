@@ -1,37 +1,111 @@
-.hero-container .hero-wrapper {
-  max-width: unset;
-  padding: 0;
-}
-
 .hero {
   position: relative;
-  padding: 40px 24px;
-  min-height: 300px;
+  display: grid;
+  background: var(--dark-color);
+  color: white;
+  border-radius: 8px;
+  isolation: isolate;
 }
 
-.hero h1 {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  color: var(--background-color);
+.hero .hero-content {
+  padding: 40px 28px;
+}
+
+.hero h1,
+.hero h2 {
+  margin: 20px 0;
+  color: inherit;
+}
+
+.hero p {
+  max-width: 38ch;
+  margin: 20px 0;
+}
+
+.hero .hero-content > div > p:first-child {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.hero .hero-media {
+  position: relative;
+  order: 2;
+  min-height: 240px;
 }
 
 .hero picture {
   position: absolute;
-  z-index: -1;
   inset: 0;
-  object-fit: cover;
-  box-sizing: border-box;
+  display: block;
+  height: 100%;
 }
 
 .hero img {
-  object-fit: cover;
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+
+.hero .button:any-link {
+  margin-top: 16px;
+  background: white;
+  color: var(--link-color);
+  border-color: white;
+}
+
+.hero .button:hover {
+  background: #efe7f3;
+}
+
+.hero.hero-no-image::after {
+  content: '';
+  order: 2;
+  min-height: 240px;
+  background:
+    repeating-linear-gradient(130deg, transparent 0 42px, #ffffff1a 43px 44px, transparent 45px 84px),
+    radial-gradient(ellipse at 70% 35%, #c1a8cd 0, transparent 52%),
+    linear-gradient(130deg, #342e51, #83638e 55%, #cbb9aa);
+}
+
+.hero.feature {
+  background: var(--light-color);
+  color: var(--text-color);
+}
+
+.hero.feature h2 {
+  font-size: clamp(30px, 3.5vw, 46px);
+}
+
+.hero.feature.hero-no-image::after {
+  background:
+    repeating-radial-gradient(ellipse at 100% 100%, transparent 0 24px, #ffffff50 25px 26px, transparent 27px 48px),
+    linear-gradient(130deg, #3b5961, #7d999c 55%, #d2dcd1);
 }
 
 @media (width >= 900px) {
   .hero {
-    padding: 40px 32px;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    margin: 40px 0 0;
+  }
+
+  .hero .hero-content {
+    align-self: center;
+    padding: 80px 52px;
+  }
+
+  .hero .hero-media,
+  .hero.hero-no-image::after {
+    min-height: 520px;
+    margin: 48px -16px 48px 0;
+  }
+
+  .hero.feature .hero-media,
+  .hero.feature.hero-no-image::after {
+    min-height: 360px;
+    margin: 0;
   }
 }

@@ -136,6 +136,65 @@
           {
             "name": "Highlight",
             "value": "highlight"
+          },
+          {
+            "name": "Centered introduction",
+            "value": "intro"
+          },
+          {
+            "name": "Press links",
+            "value": "press"
+          },
+          {
+            "name": "Disclaimer",
+            "value": "disclaimer"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "article-list",
+    "fields": [
+      {
+        "component": "reference",
+        "name": "fragments",
+        "label": "Article Content Fragments",
+        "description": "Select fragments under /content/dam/natixis-im/articles, in display order. Cards and articles share the same published fragment content.",
+        "valueType": "string",
+        "multi": true
+      }
+    ]
+  },
+  {
+    "id": "article",
+    "fields": [
+      {
+        "component": "reference",
+        "name": "fragment",
+        "label": "Article Content Fragment",
+        "description": "Select a fragment under /content/dam/natixis-im/articles. The corresponding /insights/ page must be previewed using the CF overlay. Edit content in the fragment.",
+        "valueType": "string",
+        "multi": false
+      }
+    ]
+  },
+  {
+    "id": "cards",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Presentation",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Editorial cards",
+            "value": ""
+          },
+          {
+            "name": "Manager logos",
+            "value": "logos"
           }
         ]
       }
@@ -150,6 +209,12 @@
         "name": "image",
         "label": "Image",
         "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image description"
       },
       {
         "component": "richtext",
@@ -192,6 +257,22 @@
   {
     "id": "hero",
     "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Presentation",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Lead campaign",
+            "value": ""
+          },
+          {
+            "name": "Editorial feature",
+            "value": "feature"
+          }
+        ]
+      },
       {
         "component": "reference",
         "valueType": "string",

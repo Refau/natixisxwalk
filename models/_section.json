@@ -33,6 +33,18 @@
             {
               "name": "Highlight",
               "value": "highlight"
+            },
+            {
+              "name": "Centered introduction",
+              "value": "intro"
+            },
+            {
+              "name": "Press links",
+              "value": "press"
+            },
+            {
+              "name": "Disclaimer",
+              "value": "disclaimer"
             }
           ]
         }
@@ -50,7 +62,9 @@
         "hero",
         "cards",
         "columns",
-        "fragment"
+        "fragment",
+        "article",
+        "article-list"
       ]
     }
   ]

@@ -13,31 +13,32 @@
 :root {
   /* colors */
   --background-color: white;
-  --light-color: #f8f8f8;
-  --dark-color: #505050;
-  --text-color: #131313;
-  --link-color: #3b63fb;
-  --link-hover-color: #1d3ecf;
+  --light-color: #f5f3f7;
+  --dark-color: #343b41;
+  --text-color: #292e34;
+  --link-color: #702488;
+  --link-hover-color: #4c195d;
 
   /* fonts */
-  --body-font-family: roboto, roboto-fallback, sans-serif;
-  --heading-font-family: roboto-condensed, roboto-condensed-fallback, sans-serif;
+  --body-font-family: arial, helvetica, sans-serif;
+  --heading-font-family: arial, helvetica, sans-serif;
 
   /* body sizes */
-  --body-font-size-m: 22px;
-  --body-font-size-s: 19px;
-  --body-font-size-xs: 17px;
+  --body-font-size-m: 18px;
+  --body-font-size-s: 16px;
+  --body-font-size-xs: 14px;
 
   /* heading sizes */
-  --heading-font-size-xxl: 55px;
-  --heading-font-size-xl: 44px;
+  --heading-font-size-xxl: 44px;
+  --heading-font-size-xl: 34px;
   --heading-font-size-l: 34px;
   --heading-font-size-m: 27px;
   --heading-font-size-s: 24px;
   --heading-font-size-xs: 22px;
 
   /* nav height */
-  --nav-height: 64px;
+  --nav-height: 112px;
+  --content-width: 1280px;
 }
 
 /* fallback fonts */
@@ -61,8 +62,8 @@
     --body-font-size-xs: 14px;
 
     /* heading sizes */
-    --heading-font-size-xxl: 45px;
-    --heading-font-size-xl: 36px;
+    --heading-font-size-xxl: 68px;
+    --heading-font-size-xl: 42px;
     --heading-font-size-l: 28px;
     --heading-font-size-m: 22px;
     --heading-font-size-s: 20px;
@@ -85,7 +86,7 @@ body.appear {
 }
 
 header {
-  height: var(--nav-height);
+  min-height: var(--nav-height);
 }
 
 header .header,
@@ -109,7 +110,8 @@ h6 {
   font-family: var(--heading-font-family);
   font-weight: 600;
   line-height: 1.25;
-  scroll-margin: 40px;
+  scroll-margin: 130px;
+  letter-spacing: -0.035em;
 }
 
 h1 { font-size: var(--heading-font-size-xxl); }
@@ -179,8 +181,8 @@ button.button {
   max-width: 100%;
   margin: 0;
   border: 2px solid transparent;
-  border-radius: 2.4em;
-  padding: 0.5em 1.2em;
+  border-radius: 4px;
+  padding: 0.85em 1.4em;
   font: inherit;
   font-weight: 500;
   line-height: 1.25;
@@ -188,7 +190,7 @@ button.button {
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 a.button[aria-disabled="true"],
@@ -297,11 +299,11 @@ main img {
 
 /* sections */
 main > .section {
-  margin: 40px 0;
+  margin: 80px 0;
 }
 
 main > .section > div {
-  max-width: 1200px;
+  max-width: var(--content-width);
   margin: auto;
   padding: 0 24px;
 }
@@ -321,5 +323,47 @@ main .section.light,
 main .section.highlight {
   background-color: var(--light-color);
   margin: 0;
-  padding: 40px 0;
+  padding: 64px 0;
+}
+
+:focus-visible {
+  outline: 3px solid #bc61cf;
+  outline-offset: 5px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 16px;
+  z-index: 20;
+  padding: 12px 20px;
+  background: white;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+main .section.intro .default-content-wrapper {
+  max-width: 850px;
+  text-align: center;
+}
+
+main .section.press ul {
+  padding: 0;
+  list-style: none;
+}
+
+main .section.press li {
+  padding: 24px 0;
+  border-bottom: 1px solid #dedbe0;
+  font-size: 22px;
+}
+
+main .section.disclaimer {
+  margin-bottom: 0;
+  padding: 32px 0;
+  border-top: 1px solid #dedbe0;
+  font-size: 14px;
 }
