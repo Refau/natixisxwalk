@@ -118,9 +118,9 @@
                   "elementNames": [
                     "title",
                     "author",
+                    "summary",
                     "main",
-                    "mainImage",
-                    "pageLink"
+                    "mainImage"
                   ]
                 }
               }

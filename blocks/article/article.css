@@ -38,9 +38,9 @@
   font-size: 30px;
 }
 
-.article .article-source {
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid #dedbe0;
-  font-size: 16px;
+.article .article-template-prompt {
+  padding: 24px;
+  border: 1px dashed #b6a8bd;
+  border-radius: 4px;
+  background: #f5f2f7;
 }

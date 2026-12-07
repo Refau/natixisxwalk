@@ -25,7 +25,7 @@
           "component": "reference",
           "name": "fragments",
           "label": "Article Content Fragments",
-          "description": "Select fragments under /content/dam/natixis-im/articles, in display order. Cards and articles share the same published fragment content.",
+          "description": "Select localized Article fragments under /content/dam/natixis-im/{en,fr,it,es,de}/articles, in display order. Cards and articles share native Article page content.",
           "valueType": "string",
           "multi": true
         }
